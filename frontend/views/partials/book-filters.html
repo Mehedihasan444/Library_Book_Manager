@@ -1,0 +1,32 @@
+<form class="card shadow-sm mb-3" ng-submit="vm.applyFilters()">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-5">
+        <label for="searchInput" class="form-label small text-muted mb-1">Search by title or author</label>
+        <input
+          id="searchInput"
+          type="text"
+          class="form-control"
+          placeholder="e.g. Clean Code or Martin"
+          ng-model="vm.filters.search"
+        >
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="categorySelect" class="form-label small text-muted mb-1">Category</label>
+        <select
+          id="categorySelect"
+          class="form-select"
+          ng-model="vm.filters.category"
+          ng-change="vm.applyFilters()"
+        >
+          <option value="">All Categories</option>
+          <option ng-repeat="cat in vm.categories" value="{{ cat }}" ng-bind="cat"></option>
+        </select>
+      </div>
+      <div class="col-12 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Search</button>
+        <button type="button" class="btn btn-outline-secondary" ng-click="vm.resetFilters()">Reset</button>
+      </div>
+    </div>
+  </div>
+</form>
