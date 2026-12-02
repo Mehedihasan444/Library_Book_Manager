@@ -1,0 +1,49 @@
+<td class="fw-medium" ng-bind="book.title"></td>
+<td ng-bind="book.author"></td>
+<td>
+  <span class="badge text-bg-secondary" ng-bind="book.category"></span>
+</td>
+<td ng-bind="book.published_year || '—'"></td>
+<td>
+  <span class="badge text-bg-warning" ng-if="book.is_borrowed">
+    Borrowed by <span ng-bind="book.borrower_name"></span>
+  </span>
+  <span class="badge text-bg-success" ng-if="!book.is_borrowed">Available</span>
+</td>
+<td class="text-end">
+  <div class="action-buttons d-inline-flex gap-1">
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-primary"
+      ng-if="!book.is_borrowed"
+      ng-click="vm.openBorrowModal(book)"
+      ng-disabled="vm.busyBookId === book.id"
+    >
+      Borrow
+    </button>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-success"
+      ng-if="book.is_borrowed"
+      ng-click="vm.returnBook(book)"
+      ng-disabled="vm.busyBookId === book.id"
+    >
+      Return
+    </button>
+    <a
+      class="btn btn-sm btn-outline-secondary"
+      ng-href="#/books/{{ book.id }}/edit"
+    >
+      Edit
+    </a>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-danger"
+      ng-click="vm.openDeleteModal(book)"
+      ng-disabled="book.is_borrowed || vm.busyBookId === book.id"
+      title="{{ book.is_borrowed ? 'Return book before deleting' : 'Delete book' }}"
+    >
+      Delete
+    </button>
+  </div>
+</td>

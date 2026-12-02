@@ -1,0 +1,54 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Library Books</h1>
+    <p class="text-muted small mb-0">Search, filter, borrow, return, and manage books.</p>
+  </div>
+  <a href="#/books/new" class="btn btn-primary">+ Add Book</a>
+</div>
+
+<error-message message="vm.errorMessage" on-dismiss="vm.clearError()"></error-message>
+
+
+<loading-indicator show="vm.loading" message="Loading books..."></loading-indicator>
+
+<div class="card shadow-sm" ng-if="!vm.loading">
+  <div class="card-body p-4" ng-if="vm.books.length > 0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 book-table">
+        <thead class="table-light">
+          <tr>
+            <th class="sortable-header" ng-click="vm.sortBy('title')">
+              Title <span class="sort-indicator" ng-bind="vm.getSortIndicator('title')"></span>
+            </th>
+            <th class="sortable-header" ng-click="vm.sortBy('author')">
+              Author <span class="sort-indicator" ng-bind="vm.getSortIndicator('author')"></span>
+            </th>
+            <th class="sortable-header" ng-click="vm.sortBy('category')">
+              Category <span class="sort-indicator" ng-bind="vm.getSortIndicator('category')"></span>
+            </th>
+            <th class="sortable-header" ng-click="vm.sortBy('published_year')">
+              Year <span class="sort-indicator" ng-bind="vm.getSortIndicator('published_year')"></span>
+            </th>
+            <th class="sortable-header" ng-click="vm.sortBy('status')">
+              Status <span class="sort-indicator" ng-bind="vm.getSortIndicator('status')"></span>
+            </th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="book in vm.books track by book.id" ng-include="'views/partials/book-row.html'"></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card-body text-center py-5 text-muted" ng-if="vm.books.length === 0">
+    <p class="mb-2">No books match your current search or filter.</p>
+    <button type="button" class="btn btn-outline-secondary btn-sm" ng-click="vm.resetFilters()">
+      Show All Books
+    </button>
+  </div>
+</div>
+
+
+
