@@ -4,8 +4,11 @@ from app import create_app
 
 
 @pytest.fixture
-def app():
-    return create_app({"TESTING": True})
+def app(tmp_path):
+    return create_app({
+        "TESTING": True,
+        "DATABASE_PATH": str(tmp_path / "test.sqlite"),
+    })
 
 
 @pytest.fixture
