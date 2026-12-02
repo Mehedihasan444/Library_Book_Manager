@@ -3,19 +3,19 @@
 <td>
   <span class="badge text-bg-secondary" ng-bind="book.category"></span>
 </td>
-<td ng-bind="book.year || '—'"></td>
+<td ng-bind="book.published_year || '—'"></td>
 <td>
-  <span class="badge text-bg-warning" ng-if="!book.is_available">
+  <span class="badge text-bg-warning" ng-if="book.is_borrowed">
     Borrowed by <span ng-bind="book.borrower_name"></span>
   </span>
-  <span class="badge text-bg-success" ng-if="book.is_available">Available</span>
+  <span class="badge text-bg-success" ng-if="!book.is_borrowed">Available</span>
 </td>
 <td class="text-end">
   <div class="action-buttons d-inline-flex gap-1">
     <button
       type="button"
       class="btn btn-sm btn-outline-primary"
-      ng-if="book.is_available"
+      ng-if="!book.is_borrowed"
       ng-click="vm.openBorrowModal(book)"
       ng-disabled="vm.busyBookId === book.id"
     >
@@ -24,7 +24,7 @@
     <button
       type="button"
       class="btn btn-sm btn-outline-success"
-      ng-if="!book.is_available"
+      ng-if="book.is_borrowed"
       ng-click="vm.returnBook(book)"
       ng-disabled="vm.busyBookId === book.id"
     >
@@ -40,8 +40,8 @@
       type="button"
       class="btn btn-sm btn-outline-danger"
       ng-click="vm.openDeleteModal(book)"
-      ng-disabled="!book.is_available || vm.busyBookId === book.id"
-      title="{{ !book.is_available ? 'Return book before deleting' : 'Delete book' }}"
+      ng-disabled="book.is_borrowed || vm.busyBookId === book.id"
+      title="{{ book.is_borrowed ? 'Return book before deleting' : 'Delete book' }}"
     >
       Delete
     </button>

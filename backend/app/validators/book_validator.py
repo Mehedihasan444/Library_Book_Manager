@@ -6,7 +6,7 @@ from app.errors import ApiError
 MAX_TITLE_LENGTH = 200
 MAX_AUTHOR_LENGTH = 160
 MAX_CATEGORY_LENGTH = 80
-MIN_PUBLISHED_YEAR = 0
+MIN_PUBLISHED_YEAR = 1900
 
 ALLOWED_SORT_FIELDS = {"id", "title", "author", "category", "published_year", "status"}
 ALLOWED_SORT_ORDERS = {"asc", "desc"}
@@ -83,12 +83,12 @@ def validate_book_payload(data):
         data, "category", "Category", MAX_CATEGORY_LENGTH
     )
 
-    year = data.get("year", data.get("published_year"))
-    if isinstance(year, bool) or not isinstance(year, int):
+    published_year = data.get("published_year")
+    if isinstance(published_year, bool) or not isinstance(published_year, int):
         raise ApiError("Published year must be an integer", 400)
 
     current_year = datetime.now().year
-    if year < MIN_PUBLISHED_YEAR or year > current_year:
+    if published_year < MIN_PUBLISHED_YEAR or published_year > current_year:
         raise ApiError(
             f"Published year must be between {MIN_PUBLISHED_YEAR} and {current_year}",
             400,
@@ -98,7 +98,7 @@ def validate_book_payload(data):
         "title": title,
         "author": author,
         "category": category,
-        "published_year": year,
+        "published_year": published_year,
     }
 
 

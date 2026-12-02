@@ -71,12 +71,13 @@
               min="{{ vm.minYear }}"
               max="{{ vm.maxYear }}"
               placeholder="e.g. 2008"
+              required
             >
             <div class="form-text">
-              Optional. Must be between <span ng-bind="vm.minYear"></span> and <span ng-bind="vm.maxYear"></span>.
+              Must be between <span ng-bind="vm.minYear"></span> and <span ng-bind="vm.maxYear"></span>.
             </div>
             <div class="invalid-feedback" ng-if="bookForm.published_year.$invalid">
-              Enter a valid year between {{ vm.minYear }} and {{ vm.maxYear }}.
+              Enter a year between {{ vm.minYear }} and {{ vm.maxYear }}.
             </div>
           </div>
 

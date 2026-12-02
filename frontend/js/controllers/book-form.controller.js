@@ -46,7 +46,7 @@
             title: book.title,
             author: book.author,
             category: book.category || "Other",
-            published_year: book.year
+            published_year: book.published_year
           };
         })
         .catch(function (error) {

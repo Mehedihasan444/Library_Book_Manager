@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import pytest
 
 from app.database import get_connection
@@ -26,7 +28,7 @@ def test_get_books_filters_by_availability(client):
     payload = {
         "title": "Dune",
         "author": "Frank Herbert",
-        "year": 1965,
+        "published_year": 1965,
         "category": "Science Fiction",
     }
     available_book = client.post("/api/books", json=payload).get_json()["book"]
@@ -61,7 +63,7 @@ def test_create_book_persists_and_can_be_retrieved(client):
     payload = {
         "title": "Dune",
         "author": "Frank Herbert",
-        "year": 1965,
+        "published_year": 1965,
         "category": "Science Fiction",
     }
 
@@ -71,8 +73,18 @@ def test_create_book_persists_and_can_be_retrieved(client):
     book = response.get_json()["book"]
     assert book["title"] == payload["title"]
     assert book["author"] == payload["author"]
-    assert book["year"] == payload["year"]
-    assert book["is_available"] is True
+    assert book["published_year"] == payload["published_year"]
+    assert book["is_borrowed"] is False
+    assert set(book) == {
+        "id",
+        "title",
+        "author",
+        "category",
+        "published_year",
+        "is_borrowed",
+        "borrower_name",
+        "created_at",
+    }
     assert client.get("/api/books").get_json()["books"] == [book]
 
     get_response = client.get(f"/api/books/{book['id']}")
@@ -86,13 +98,59 @@ def test_create_book_rejects_invalid_payload(client):
         json={
             "title": "Dune",
             "author": "Frank Herbert",
-            "year": "1965",
+            "published_year": "1965",
             "category": "Science Fiction",
         },
     )
 
     assert response.status_code == 400
     assert client.get("/api/books").get_json()["books"] == []
+
+
+@pytest.mark.parametrize("year", [1899, datetime.now().year + 1])
+def test_create_book_rejects_year_outside_allowed_range(client, year):
+    response = client.post(
+        "/api/books",
+        json={
+            "title": "Boundary Book",
+            "author": "Test Author",
+            "category": "Other",
+            "published_year": year,
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.is_json
+
+
+@pytest.mark.parametrize("year", [1900, datetime.now().year])
+def test_create_book_accepts_published_year_boundaries(client, year):
+    response = client.post(
+        "/api/books",
+        json={
+            "title": "Boundary Book",
+            "author": "Test Author",
+            "category": "Other",
+            "published_year": year,
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.get_json()["book"]["published_year"] == year
+
+
+def test_create_book_rejects_missing_published_year(client):
+    response = client.post(
+        "/api/books",
+        json={
+            "title": "Boundary Book",
+            "author": "Test Author",
+            "category": "Other",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.is_json
 
 
 def test_create_book_rejects_non_json_form_data(client):
@@ -112,7 +170,7 @@ def test_update_book_persists_changes(client):
         json={
             "title": "Dune",
             "author": "Frank Herbert",
-            "year": 1965,
+            "published_year": 1965,
             "category": "Science Fiction",
         },
     )
@@ -120,7 +178,7 @@ def test_update_book_persists_changes(client):
     updated_payload = {
         "title": "Dune Messiah",
         "author": "Frank Herbert",
-        "year": 1969,
+        "published_year": 1969,
         "category": "Science Fiction",
     }
 
@@ -129,7 +187,7 @@ def test_update_book_persists_changes(client):
     assert response.status_code == 200
     updated_book = response.get_json()["book"]
     assert updated_book["title"] == updated_payload["title"]
-    assert updated_book["year"] == updated_payload["year"]
+    assert updated_book["published_year"] == updated_payload["published_year"]
     assert client.get(f"/api/books/{book_id}").get_json()["book"] == updated_book
 
 
@@ -139,7 +197,7 @@ def test_update_book_returns_404_for_missing_book(client):
         json={
             "title": "Dune",
             "author": "Frank Herbert",
-            "year": 1965,
+            "published_year": 1965,
             "category": "Science Fiction",
         },
     )
@@ -153,7 +211,7 @@ def test_update_book_rejects_invalid_payload_without_changing_book(client):
         json={
             "title": "Dune",
             "author": "Frank Herbert",
-            "year": 1965,
+            "published_year": 1965,
             "category": "Science Fiction",
         },
     )
@@ -164,7 +222,7 @@ def test_update_book_rejects_invalid_payload_without_changing_book(client):
         json={
             "title": "Dune Messiah",
             "author": "Frank Herbert",
-            "year": "1969",
+            "published_year": "1969",
             "category": "Science Fiction",
         },
     )
@@ -172,7 +230,7 @@ def test_update_book_rejects_invalid_payload_without_changing_book(client):
     assert response.status_code == 400
     book = client.get(f"/api/books/{book_id}").get_json()["book"]
     assert book["title"] == "Dune"
-    assert book["year"] == 1965
+    assert book["published_year"] == 1965
 
 
 def test_delete_book_removes_it(client):
@@ -181,7 +239,7 @@ def test_delete_book_removes_it(client):
         json={
             "title": "Dune",
             "author": "Frank Herbert",
-            "year": 1965,
+            "published_year": 1965,
             "category": "Science Fiction",
         },
     )
@@ -206,7 +264,7 @@ def test_delete_book_rejects_borrowed_book(client):
         json={
             "title": "Dune",
             "author": "Frank Herbert",
-            "year": 1965,
+            "published_year": 1965,
             "category": "Science Fiction",
         },
     )
@@ -226,7 +284,7 @@ def test_delete_book_rejects_borrowed_book(client):
     response = client.delete(f"/api/books/{book_id}")
 
     assert response.status_code == 409
-    assert client.get(f"/api/books/{book_id}").get_json()["book"]["is_available"] is False
+    assert client.get(f"/api/books/{book_id}").get_json()["book"]["is_borrowed"] is True
 
 
 def test_borrow_book_persists_borrower_and_marks_book_unavailable(client):
@@ -235,7 +293,7 @@ def test_borrow_book_persists_borrower_and_marks_book_unavailable(client):
         json={
             "title": "Dune",
             "author": "Frank Herbert",
-            "year": 1965,
+            "published_year": 1965,
             "category": "Science Fiction",
         },
     )
@@ -249,11 +307,11 @@ def test_borrow_book_persists_borrower_and_marks_book_unavailable(client):
     assert response.status_code == 200
     borrowed_book = response.get_json()["book"]
     assert borrowed_book["borrower_name"] == "Reader"
-    assert borrowed_book["is_available"] is False
+    assert borrowed_book["is_borrowed"] is True
 
     persisted_book = client.get(f"/api/books/{book_id}").get_json()["book"]
     assert persisted_book["borrower_name"] == "Reader"
-    assert persisted_book["is_available"] is False
+    assert persisted_book["is_borrowed"] is True
 
 
 def test_borrow_book_returns_conflict_if_already_borrowed(client):
@@ -262,7 +320,7 @@ def test_borrow_book_returns_conflict_if_already_borrowed(client):
         json={
             "title": "Dune",
             "author": "Frank Herbert",
-            "year": 1965,
+            "published_year": 1965,
             "category": "Science Fiction",
         },
     )
@@ -302,7 +360,7 @@ def test_borrow_book_rejects_invalid_borrower_name(client, payload):
         json={
             "title": "Dune",
             "author": "Frank Herbert",
-            "year": 1965,
+            "published_year": 1965,
             "category": "Science Fiction",
         },
     )
@@ -312,7 +370,7 @@ def test_borrow_book_rejects_invalid_borrower_name(client, payload):
 
     assert response.status_code == 400
     book = client.get(f"/api/books/{book_id}").get_json()["book"]
-    assert book["is_available"] is True
+    assert book["is_borrowed"] is False
     assert book["borrower_name"] == ""
 
 
@@ -322,7 +380,7 @@ def test_return_book_clears_borrower_and_marks_book_available(client):
         json={
             "title": "Dune",
             "author": "Frank Herbert",
-            "year": 1965,
+            "published_year": 1965,
             "category": "Science Fiction",
         },
     )
@@ -337,11 +395,11 @@ def test_return_book_clears_borrower_and_marks_book_available(client):
 
     assert response.status_code == 200
     returned_book = response.get_json()["book"]
-    assert returned_book["is_available"] is True
+    assert returned_book["is_borrowed"] is False
     assert returned_book["borrower_name"] == ""
 
     persisted_book = client.get(f"/api/books/{book_id}").get_json()["book"]
-    assert persisted_book["is_available"] is True
+    assert persisted_book["is_borrowed"] is False
     assert persisted_book["borrower_name"] == ""
 
 
@@ -351,7 +409,7 @@ def test_return_book_returns_conflict_if_book_is_not_borrowed(client):
         json={
             "title": "Dune",
             "author": "Frank Herbert",
-            "year": 1965,
+            "published_year": 1965,
             "category": "Science Fiction",
         },
     )
@@ -361,7 +419,7 @@ def test_return_book_returns_conflict_if_book_is_not_borrowed(client):
 
     assert response.status_code == 409
     book = client.get(f"/api/books/{book_id}").get_json()["book"]
-    assert book["is_available"] is True
+    assert book["is_borrowed"] is False
     assert book["borrower_name"] == ""
 
 
