@@ -61,3 +61,10 @@ def edit_book(raw_id):
     book_data = validate_book_payload(data)
     book = book_service.update_book(book_id, book_data)
     return jsonify({"book": book}), 200
+
+
+@books_bp.delete("/<raw_id>")
+def remove_book(raw_id):
+    book_id = validate_book_id(raw_id)
+    book_service.delete_book(book_id)
+    return "", 204

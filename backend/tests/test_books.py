@@ -1,5 +1,6 @@
 import pytest
 
+from app.database import get_connection
 from app.errors import ApiError
 from app.validators.book_validator import validate_sort_params
 
@@ -137,6 +138,60 @@ def test_update_book_rejects_invalid_payload_without_changing_book(client):
     book = client.get(f"/api/books/{book_id}").get_json()["book"]
     assert book["title"] == "Dune"
     assert book["year"] == 1965
+
+
+def test_delete_book_removes_it(client):
+    create_response = client.post(
+        "/api/books",
+        json={
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "year": 1965,
+            "category": "Science Fiction",
+        },
+    )
+    book_id = create_response.get_json()["book"]["id"]
+
+    response = client.delete(f"/api/books/{book_id}")
+
+    assert response.status_code == 204
+    assert client.get(f"/api/books/{book_id}").status_code == 404
+    assert client.get("/api/books").get_json()["books"] == []
+
+
+def test_delete_book_returns_404_for_missing_book(client):
+    response = client.delete("/api/books/999")
+
+    assert response.status_code == 404
+
+
+def test_delete_book_rejects_borrowed_book(client):
+    create_response = client.post(
+        "/api/books",
+        json={
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "year": 1965,
+            "category": "Science Fiction",
+        },
+    )
+    book_id = create_response.get_json()["book"]["id"]
+
+    with client.application.app_context():
+        conn = get_connection()
+        try:
+            conn.execute(
+                "UPDATE books SET is_borrowed = 1, borrower_name = ? WHERE id = ?",
+                ("Reader", book_id),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+    response = client.delete(f"/api/books/{book_id}")
+
+    assert response.status_code == 409
+    assert client.get(f"/api/books/{book_id}").get_json()["book"]["is_available"] is False
 
 
 def test_validate_sort_params_uses_safe_defaults():

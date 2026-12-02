@@ -104,3 +104,11 @@ def update_book(book_id, book_data):
     )
 
     return get_book(book_id)
+
+
+def delete_book(book_id):
+    book = get_book(book_id)
+    if not book["is_available"]:
+        raise ApiError("Cannot delete a borrowed book until it is returned", 409)
+
+    _run_update("DELETE FROM books WHERE id = ?", (book_id,))
