@@ -78,4 +78,11 @@ def borrow_one_book(raw_id):
     data = _read_json_body()
     borrower_name = validate_borrow_payload(data)
     book = book_service.borrow_book(book_id, borrower_name)
-    return jsonify(book), 200
+    return jsonify({"book": book}), 200
+
+
+@books_bp.post("/<raw_id>/return")
+def return_one_book(raw_id):
+    book_id = validate_book_id(raw_id)
+    book = book_service.return_book(book_id)
+    return jsonify({"book": book}), 200

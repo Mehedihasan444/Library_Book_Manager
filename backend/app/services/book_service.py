@@ -129,3 +129,19 @@ def borrow_book(book_id, borrower_name):
         raise ApiError("Book is already borrowed", 409)
 
     return get_book(book_id)
+
+
+
+def return_book(book_id):
+    book = get_book(book_id)
+    if book["is_available"]:
+        raise ApiError("Book is not currently borrowed", 409)
+
+    updated_rows = _run_update(
+        "UPDATE books SET is_borrowed = 0, borrower_name = '' WHERE id = ? AND is_borrowed = 1",
+        (book_id,),
+    )
+    if updated_rows == 0:
+        raise ApiError("Book is not currently borrowed", 409)
+
+    return get_book(book_id)

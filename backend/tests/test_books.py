@@ -212,7 +212,7 @@ def test_borrow_book_persists_borrower_and_marks_book_unavailable(client):
     )
 
     assert response.status_code == 200
-    borrowed_book = response.get_json()
+    borrowed_book = response.get_json()["book"]
     assert borrowed_book["borrower_name"] == "Reader"
     assert borrowed_book["is_available"] is False
 
@@ -279,6 +279,61 @@ def test_borrow_book_rejects_invalid_borrower_name(client, payload):
     book = client.get(f"/api/books/{book_id}").get_json()["book"]
     assert book["is_available"] is True
     assert book["borrower_name"] == ""
+
+
+def test_return_book_clears_borrower_and_marks_book_available(client):
+    create_response = client.post(
+        "/api/books",
+        json={
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "year": 1965,
+            "category": "Science Fiction",
+        },
+    )
+    book_id = create_response.get_json()["book"]["id"]
+    borrow_response = client.post(
+        f"/api/books/{book_id}/borrow",
+        json={"borrower_name": "Reader"},
+    )
+    assert borrow_response.status_code == 200
+
+    response = client.post(f"/api/books/{book_id}/return")
+
+    assert response.status_code == 200
+    returned_book = response.get_json()["book"]
+    assert returned_book["is_available"] is True
+    assert returned_book["borrower_name"] == ""
+
+    persisted_book = client.get(f"/api/books/{book_id}").get_json()["book"]
+    assert persisted_book["is_available"] is True
+    assert persisted_book["borrower_name"] == ""
+
+
+def test_return_book_returns_conflict_if_book_is_not_borrowed(client):
+    create_response = client.post(
+        "/api/books",
+        json={
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "year": 1965,
+            "category": "Science Fiction",
+        },
+    )
+    book_id = create_response.get_json()["book"]["id"]
+
+    response = client.post(f"/api/books/{book_id}/return")
+
+    assert response.status_code == 409
+    book = client.get(f"/api/books/{book_id}").get_json()["book"]
+    assert book["is_available"] is True
+    assert book["borrower_name"] == ""
+
+
+def test_return_book_returns_not_found_for_missing_book(client):
+    response = client.post("/api/books/999/return")
+
+    assert response.status_code == 404
 
 
 def test_validate_sort_params_uses_safe_defaults():
