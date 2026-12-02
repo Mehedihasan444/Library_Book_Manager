@@ -52,4 +52,10 @@
 </div>
 
 
-
+<!-- Delete confirmation modal -->
+<delete-modal
+  ng-if="vm.deleteTarget"
+  book="vm.deleteTarget"
+  on-close="vm.closeDeleteModal()"
+  on-deleted="vm.handleDeleted(book)"
+></delete-modal>

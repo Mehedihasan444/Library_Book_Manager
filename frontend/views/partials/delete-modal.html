@@ -1,0 +1,40 @@
+<div class="custom-modal-backdrop">
+  <section
+    class="card shadow custom-modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-modal-title"
+  >
+    <div class="card-body p-4">
+      <h2 id="delete-modal-title" class="h5">Delete book?</h2>
+      <p>
+        Are you sure you want to delete
+        <strong ng-bind="$ctrl.book.title"></strong>? This action cannot be undone.
+      </p>
+
+      <div class="alert alert-danger" role="alert" ng-if="$ctrl.errorMessage">
+        <span ng-bind="$ctrl.errorMessage"></span>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          ng-click="$ctrl.onClose()"
+          ng-disabled="$ctrl.deleting"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          ng-click="$ctrl.confirmDelete()"
+          ng-disabled="$ctrl.deleting"
+        >
+          <span ng-if="!$ctrl.deleting">Delete</span>
+          <span ng-if="$ctrl.deleting">Deleting...</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>

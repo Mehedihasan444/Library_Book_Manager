@@ -3,7 +3,11 @@
 
   angular
     .module("libraryApp")
-    .controller("BookListController", ["APP_CONFIG", "BookService", BookListController]);
+    .controller("BookListController", [
+      "APP_CONFIG",
+      "BookService",
+      BookListController,
+    ]);
 
   function BookListController(APP_CONFIG, BookService) {
     var vm = this;
@@ -12,15 +16,18 @@
     vm.categories = APP_CONFIG.categories;
     vm.filters = { search: "", category: "", sort: "", order: "asc" };
     vm.loading = false;
+    vm.busyBookId = null;
     vm.errorMessage = "";
-
+    vm.deleteTarget = null;
     vm.loadBooks = loadBooks;
     vm.applyFilters = loadBooks;
     vm.sortBy = sortBy;
     vm.getSortIndicator = getSortIndicator;
     vm.resetFilters = resetFilters;
     vm.clearError = clearError;
-  
+    vm.openDeleteModal = openDeleteModal;
+    vm.closeDeleteModal = closeDeleteModal;
+    vm.handleDeleted = handleDeleted;
 
     loadBooks();
 
@@ -33,7 +40,10 @@
           vm.books = books;
         })
         .catch(function (error) {
-          vm.errorMessage = BookService.getErrorMessage(error, "Failed to load books.");
+          vm.errorMessage = BookService.getErrorMessage(
+            error,
+            "Failed to load books.",
+          );
         })
         .finally(function () {
           vm.loading = false;
@@ -69,7 +79,19 @@
       vm.errorMessage = "";
     }
 
+    function openDeleteModal(book) {
+      vm.deleteTarget = book;
+    }
 
+    function closeDeleteModal() {
+      vm.deleteTarget = null;
+    }
 
+    function handleDeleted(deletedBook) {
+      vm.books = vm.books.filter(function (item) {
+        return item.id !== deletedBook.id;
+      });
+      vm.deleteTarget = null;
+    }
   }
 })();

@@ -41,6 +41,10 @@
       return $http.put(baseUrl + "/" + id, bookData).then(unwrap);
     }
 
+    function remove(id) {
+      return $http.delete(baseUrl + "/" + id);
+    }
+
     function getErrorMessage(error, fallback) {
       if (error && error.data && error.data.error) {
         return error.data.error;
@@ -56,6 +60,7 @@
       getById: getById,
       create: create,
       update: update,
+      remove: remove,
       getErrorMessage: getErrorMessage,
     };
   }
