@@ -73,3 +73,34 @@ def create_book(book_data):
         conn.close()
 
     return get_book(new_id)
+
+
+def _run_update(query, params):
+    conn = get_connection()
+    try:
+        cursor = conn.execute(query, params)
+        conn.commit()
+        return cursor.rowcount
+    finally:
+        conn.close()
+
+
+def update_book(book_id, book_data):
+    get_book(book_id)
+
+    _run_update(
+        """
+        UPDATE books
+        SET title = ?, author = ?, category = ?, published_year = ?
+        WHERE id = ?
+        """,
+        (
+            book_data["title"],
+            book_data["author"],
+            book_data["category"],
+            book_data["published_year"],
+            book_id,
+        ),
+    )
+
+    return get_book(book_id)

@@ -70,6 +70,75 @@ def test_create_book_rejects_non_json_form_data(client):
     assert response.get_json()["error"] == "Request body must be JSON"
 
 
+def test_update_book_persists_changes(client):
+    create_response = client.post(
+        "/api/books",
+        json={
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "year": 1965,
+            "category": "Science Fiction",
+        },
+    )
+    book_id = create_response.get_json()["book"]["id"]
+    updated_payload = {
+        "title": "Dune Messiah",
+        "author": "Frank Herbert",
+        "year": 1969,
+        "category": "Science Fiction",
+    }
+
+    response = client.put(f"/api/books/{book_id}", json=updated_payload)
+
+    assert response.status_code == 200
+    updated_book = response.get_json()["book"]
+    assert updated_book["title"] == updated_payload["title"]
+    assert updated_book["year"] == updated_payload["year"]
+    assert client.get(f"/api/books/{book_id}").get_json()["book"] == updated_book
+
+
+def test_update_book_returns_404_for_missing_book(client):
+    response = client.put(
+        "/api/books/999",
+        json={
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "year": 1965,
+            "category": "Science Fiction",
+        },
+    )
+
+    assert response.status_code == 404
+
+
+def test_update_book_rejects_invalid_payload_without_changing_book(client):
+    create_response = client.post(
+        "/api/books",
+        json={
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "year": 1965,
+            "category": "Science Fiction",
+        },
+    )
+    book_id = create_response.get_json()["book"]["id"]
+
+    response = client.put(
+        f"/api/books/{book_id}",
+        json={
+            "title": "Dune Messiah",
+            "author": "Frank Herbert",
+            "year": "1969",
+            "category": "Science Fiction",
+        },
+    )
+
+    assert response.status_code == 400
+    book = client.get(f"/api/books/{book_id}").get_json()["book"]
+    assert book["title"] == "Dune"
+    assert book["year"] == 1965
+
+
 def test_validate_sort_params_uses_safe_defaults():
     assert validate_sort_params() == ("id", "desc")
     assert validate_sort_params("title") == ("title", "asc")

@@ -52,3 +52,12 @@ def get_one_book(raw_id):
     book_id = validate_book_id(raw_id)
     book = book_service.get_book(book_id)
     return jsonify({"book": book}), 200
+
+
+@books_bp.put("/<raw_id>")
+def edit_book(raw_id):
+    book_id = validate_book_id(raw_id)
+    data = _read_json_body()
+    book_data = validate_book_payload(data)
+    book = book_service.update_book(book_id, book_data)
+    return jsonify({"book": book}), 200
