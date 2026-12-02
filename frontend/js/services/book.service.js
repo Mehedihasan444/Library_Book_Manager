@@ -37,6 +37,10 @@
       return $http.post(baseUrl, bookData).then(unwrap);
     }
 
+    function update(id, bookData) {
+      return $http.put(baseUrl + "/" + id, bookData).then(unwrap);
+    }
+
     function getErrorMessage(error, fallback) {
       if (error && error.data && error.data.error) {
         return error.data.error;
@@ -51,6 +55,7 @@
       list: list,
       getById: getById,
       create: create,
+      update: update,
       getErrorMessage: getErrorMessage,
     };
   }
