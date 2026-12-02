@@ -50,6 +50,9 @@
         .post(baseUrl + "/" + id + "/borrow", { borrower_name: borrowerName })
         .then(unwrap);
     }
+    function returnBook(id) {
+      return $http.post(baseUrl + "/" + id + "/return").then(unwrap);
+    }
 
     function getErrorMessage(error, fallback) {
       if (error && error.data && error.data.error) {
@@ -68,6 +71,7 @@
       update: update,
       remove: remove,
       borrow: borrow,
+      returnBook: returnBook,
       getErrorMessage: getErrorMessage,
     };
   }

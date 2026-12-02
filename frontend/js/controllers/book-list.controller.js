@@ -28,6 +28,7 @@
     vm.openBorrowModal = openBorrowModal;
     vm.closeBorrowModal = closeBorrowModal;
     vm.handleBorrowed = handleBorrowed;
+    vm.returnBook = returnBook;
     vm.openDeleteModal = openDeleteModal;
     vm.closeDeleteModal = closeDeleteModal;
     vm.handleDeleted = handleDeleted;
@@ -101,6 +102,24 @@
     function handleBorrowed(updatedBook) {
       replaceBookInList(updatedBook);
       vm.borrowTarget = null;
+    }
+    function returnBook(book) {
+      vm.busyBookId = book.id;
+      vm.errorMessage = "";
+
+      BookService.returnBook(book.id)
+        .then(function (updatedBook) {
+          replaceBookInList(updatedBook);
+        })
+        .catch(function (error) {
+          vm.errorMessage = BookService.getErrorMessage(
+            error,
+            "Failed to return book.",
+          );
+        })
+        .finally(function () {
+          vm.busyBookId = null;
+        });
     }
 
     function openDeleteModal(book) {
