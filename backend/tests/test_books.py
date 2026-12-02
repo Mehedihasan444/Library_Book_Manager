@@ -194,6 +194,93 @@ def test_delete_book_rejects_borrowed_book(client):
     assert client.get(f"/api/books/{book_id}").get_json()["book"]["is_available"] is False
 
 
+def test_borrow_book_persists_borrower_and_marks_book_unavailable(client):
+    create_response = client.post(
+        "/api/books",
+        json={
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "year": 1965,
+            "category": "Science Fiction",
+        },
+    )
+    book_id = create_response.get_json()["book"]["id"]
+
+    response = client.post(
+        f"/api/books/{book_id}/borrow",
+        json={"borrower_name": "Reader"},
+    )
+
+    assert response.status_code == 200
+    borrowed_book = response.get_json()
+    assert borrowed_book["borrower_name"] == "Reader"
+    assert borrowed_book["is_available"] is False
+
+    persisted_book = client.get(f"/api/books/{book_id}").get_json()["book"]
+    assert persisted_book["borrower_name"] == "Reader"
+    assert persisted_book["is_available"] is False
+
+
+def test_borrow_book_returns_conflict_if_already_borrowed(client):
+    create_response = client.post(
+        "/api/books",
+        json={
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "year": 1965,
+            "category": "Science Fiction",
+        },
+    )
+    book_id = create_response.get_json()["book"]["id"]
+    client.post(
+        f"/api/books/{book_id}/borrow",
+        json={"borrower_name": "Reader"},
+    )
+
+    response = client.post(
+        f"/api/books/{book_id}/borrow",
+        json={"borrower_name": "Another reader"},
+    )
+
+    assert response.status_code == 409
+    assert client.get(f"/api/books/{book_id}").get_json()["book"][
+        "borrower_name"
+    ] == "Reader"
+
+
+def test_borrow_book_returns_not_found_for_missing_book(client):
+    response = client.post(
+        "/api/books/999/borrow",
+        json={"borrower_name": "Reader"},
+    )
+
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [{}, {"borrower_name": ""}, {"borrower_name": "  "}, {"borrower_name": 123}],
+)
+def test_borrow_book_rejects_invalid_borrower_name(client, payload):
+    create_response = client.post(
+        "/api/books",
+        json={
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "year": 1965,
+            "category": "Science Fiction",
+        },
+    )
+    book_id = create_response.get_json()["book"]["id"]
+
+    response = client.post(f"/api/books/{book_id}/borrow", json=payload)
+
+    assert response.status_code == 400
+    book = client.get(f"/api/books/{book_id}").get_json()["book"]
+    assert book["is_available"] is True
+    assert book["borrower_name"] == ""
+
+
 def test_validate_sort_params_uses_safe_defaults():
     assert validate_sort_params() == ("id", "desc")
     assert validate_sort_params("title") == ("title", "asc")

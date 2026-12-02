@@ -112,3 +112,20 @@ def delete_book(book_id):
         raise ApiError("Cannot delete a borrowed book until it is returned", 409)
 
     _run_update("DELETE FROM books WHERE id = ?", (book_id,))
+
+
+def borrow_book(book_id, borrower_name):
+    book = get_book(book_id)
+    if not book["is_available"]:
+        raise ApiError("Book is already borrowed", 409)
+
+    # The is_borrowed check in the WHERE clause stops two simultaneous
+    # borrow requests from both succeeding.
+    updated_rows = _run_update(
+        "UPDATE books SET is_borrowed = 1, borrower_name = ? WHERE id = ? AND is_borrowed = 0",
+        (borrower_name, book_id),
+    )
+    if updated_rows == 0:
+        raise ApiError("Book is already borrowed", 409)
+
+    return get_book(book_id)

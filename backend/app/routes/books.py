@@ -5,6 +5,7 @@ from app.services import book_service
 from app.validators.book_validator import (
     validate_book_id,
     validate_book_payload,
+    validate_borrow_payload,
     validate_sort_params,
 )
 from app.errors import ApiError
@@ -68,3 +69,13 @@ def remove_book(raw_id):
     book_id = validate_book_id(raw_id)
     book_service.delete_book(book_id)
     return "", 204
+
+
+
+@books_bp.post("/<raw_id>/borrow")
+def borrow_one_book(raw_id):
+    book_id = validate_book_id(raw_id)
+    data = _read_json_body()
+    borrower_name = validate_borrow_payload(data)
+    book = book_service.borrow_book(book_id, borrower_name)
+    return jsonify(book), 200
