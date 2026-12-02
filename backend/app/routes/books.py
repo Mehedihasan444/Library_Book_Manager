@@ -5,6 +5,7 @@ from app.services import book_service
 from app.validators.book_validator import (
     validate_book_id,
     validate_book_payload,
+    validate_availability,
     validate_borrow_payload,
     validate_sort_params,
 )
@@ -26,6 +27,7 @@ def _read_json_body():
 def get_books():
     search = request.args.get("search")
     category = request.args.get("category")
+    availability = validate_availability(request.args.get("availability"))
     sort_by, sort_order = validate_sort_params(
         request.args.get("sort"),
         request.args.get("order"),
@@ -33,6 +35,7 @@ def get_books():
     books = book_service.list_books(
         search=search,
         category=category,
+        availability=availability,
         sort_by=sort_by,
         sort_order=sort_order,
     )

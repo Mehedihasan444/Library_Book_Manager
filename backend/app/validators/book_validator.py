@@ -10,6 +10,7 @@ MIN_PUBLISHED_YEAR = 0
 
 ALLOWED_SORT_FIELDS = {"id", "title", "author", "category", "published_year", "status"}
 ALLOWED_SORT_ORDERS = {"asc", "desc"}
+ALLOWED_AVAILABILITY_FILTERS = {"available", "borrowed"}
 
 
 def validate_sort_params(sort_by=None, sort_order=None):
@@ -34,6 +35,21 @@ def validate_sort_params(sort_by=None, sort_order=None):
                 raise ApiError("Sort order must be asc or desc", 400)
 
     return cleaned_field, cleaned_order
+
+
+def validate_availability(value=None):
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ApiError("Availability must be a string", 400)
+
+    cleaned = value.strip().lower()
+    if not cleaned:
+        return None
+    if cleaned not in ALLOWED_AVAILABILITY_FILTERS:
+        raise ApiError("Availability must be available or borrowed", 400)
+    return cleaned
+
 
 def validate_book_id(raw_id):
     if not (raw_id.isascii() and raw_id.isdigit()):

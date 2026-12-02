@@ -22,6 +22,41 @@ def test_get_books_returns_bad_request_for_invalid_sort(client):
     assert response.status_code == 400
 
 
+def test_get_books_filters_by_availability(client):
+    payload = {
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "year": 1965,
+        "category": "Science Fiction",
+    }
+    available_book = client.post("/api/books", json=payload).get_json()["book"]
+    borrowed_book = client.post(
+        "/api/books",
+        json={**payload, "title": "Dune Messiah"},
+    ).get_json()["book"]
+    client.post(
+        f"/api/books/{borrowed_book['id']}/borrow",
+        json={"borrower_name": "Reader"},
+    )
+
+    available_response = client.get("/api/books?availability=available")
+    borrowed_response = client.get("/api/books?availability=borrowed")
+
+    assert [book["id"] for book in available_response.get_json()["books"]] == [
+        available_book["id"]
+    ]
+    assert [book["id"] for book in borrowed_response.get_json()["books"]] == [
+        borrowed_book["id"]
+    ]
+
+
+def test_get_books_rejects_invalid_availability_filter(client):
+    response = client.get("/api/books?availability=on-loan")
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "Availability must be available or borrowed"
+
+
 def test_create_book_persists_and_can_be_retrieved(client):
     payload = {
         "title": "Dune",

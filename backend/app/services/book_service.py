@@ -15,7 +15,9 @@ SORT_EXPRESSIONS = {
 SORT_DIRECTIONS = {"asc": "ASC", "desc": "DESC"}
 
 
-def list_books(search=None, category=None, sort_by=None, sort_order=None):
+def list_books(
+    search=None, category=None, sort_by=None, sort_order=None, availability=None
+):
     sort_by, sort_order = validate_sort_params(sort_by, sort_order)
     query = "SELECT * FROM books WHERE 1=1"
     params = []
@@ -28,6 +30,11 @@ def list_books(search=None, category=None, sort_by=None, sort_order=None):
     if category and category.strip():
         query += " AND category = ?"
         params.append(category.strip())
+
+    if availability == "available":
+        query += " AND is_borrowed = 0"
+    elif availability == "borrowed":
+        query += " AND is_borrowed = 1"
 
     sort_expr = SORT_EXPRESSIONS[sort_by]
     order_sql = SORT_DIRECTIONS[sort_order]
