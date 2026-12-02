@@ -1,12 +1,24 @@
 from flask import Blueprint, jsonify, request
 
-from app.errors import ApiError
+
 from app.services import book_service
 from app.validators.book_validator import (
+    validate_book_id,
+    validate_book_payload,
     validate_sort_params,
 )
+from app.errors import ApiError
 
 books_bp = Blueprint("books", __name__, url_prefix="/api/books")
+
+
+def _read_json_body():
+    if request.is_json:
+        return request.get_json()
+    if not request.data and not request.form and not request.files:
+        return None
+    raise ApiError("Request body must be JSON", 400)
+
 
 
 @books_bp.get("")
@@ -24,3 +36,19 @@ def get_books():
         sort_order=sort_order,
     )
     return jsonify({"books": books}), 200
+
+
+@books_bp.post("")
+def add_book():
+    data = _read_json_body()
+    book_data = validate_book_payload(data)
+    book = book_service.create_book(book_data)
+    return jsonify({"book": book}), 201
+
+
+
+@books_bp.get("/<raw_id>")
+def get_one_book(raw_id):
+    book_id = validate_book_id(raw_id)
+    book = book_service.get_book(book_id)
+    return jsonify({"book": book}), 200

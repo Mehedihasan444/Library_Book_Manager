@@ -21,6 +21,55 @@ def test_get_books_returns_bad_request_for_invalid_sort(client):
     assert response.status_code == 400
 
 
+def test_create_book_persists_and_can_be_retrieved(client):
+    payload = {
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "year": 1965,
+        "category": "Science Fiction",
+    }
+
+    response = client.post("/api/books", json=payload)
+
+    assert response.status_code == 201
+    book = response.get_json()["book"]
+    assert book["title"] == payload["title"]
+    assert book["author"] == payload["author"]
+    assert book["year"] == payload["year"]
+    assert book["is_available"] is True
+    assert client.get("/api/books").get_json()["books"] == [book]
+
+    get_response = client.get(f"/api/books/{book['id']}")
+    assert get_response.status_code == 200
+    assert get_response.get_json()["book"] == book
+
+
+def test_create_book_rejects_invalid_payload(client):
+    response = client.post(
+        "/api/books",
+        json={
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "year": "1965",
+            "category": "Science Fiction",
+        },
+    )
+
+    assert response.status_code == 400
+    assert client.get("/api/books").get_json()["books"] == []
+
+
+def test_create_book_rejects_non_json_form_data(client):
+    response = client.post(
+        "/api/books",
+        data={"title": "Dune"},
+        content_type="application/x-www-form-urlencoded",
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "Request body must be JSON"
+
+
 def test_validate_sort_params_uses_safe_defaults():
     assert validate_sort_params() == ("id", "desc")
     assert validate_sort_params("title") == ("title", "asc")

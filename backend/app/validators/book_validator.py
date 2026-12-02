@@ -35,6 +35,14 @@ def validate_sort_params(sort_by=None, sort_order=None):
 
     return cleaned_field, cleaned_order
 
+def validate_book_id(raw_id):
+    if not (raw_id.isascii() and raw_id.isdigit()):
+        raise ApiError("Book id must be a positive integer", 400)
+    book_id = int(raw_id)
+    if book_id <= 0:
+        raise ApiError("Book id must be a positive integer", 400)
+    return book_id
+
 
 def _validate_required_text(data, field_name, label, max_length=None):
     value = data.get(field_name)

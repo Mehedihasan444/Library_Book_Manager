@@ -1,6 +1,7 @@
 from app.database import get_connection
 from app.models.book import row_to_book
 from app.validators.book_validator import validate_sort_params
+from app.errors import ApiError
 
 
 SORT_EXPRESSIONS = {
@@ -38,3 +39,37 @@ def list_books(search=None, category=None, sort_by=None, sort_order=None):
         return [row_to_book(row) for row in rows]
     finally:
         conn.close()
+
+
+def get_book(book_id):
+    conn = get_connection()
+    try:
+        row = conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
+        if row is None:
+            raise ApiError("Book not found", 404)
+        return row_to_book(row)
+    finally:
+        conn.close()
+
+
+def create_book(book_data):
+    conn = get_connection()
+    try:
+        cursor = conn.execute(
+            """
+            INSERT INTO books (title, author, category, published_year)
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                book_data["title"],
+                book_data["author"],
+                book_data["category"],
+                book_data["published_year"],
+            ),
+        )
+        conn.commit()
+        new_id = cursor.lastrowid
+    finally:
+        conn.close()
+
+    return get_book(new_id)
