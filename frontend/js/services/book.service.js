@@ -1,10 +1,16 @@
 (function () {
   "use strict";
 
-  angular.module("libraryApp").factory("BookService", ["$http", "APP_CONFIG", BookService]);
+  angular
+    .module("libraryApp")
+    .factory("BookService", ["$http", "APP_CONFIG", BookService]);
 
   function BookService($http, APP_CONFIG) {
     var baseUrl = APP_CONFIG.apiBaseUrl + "/books";
+
+    function unwrap(response) {
+      return response.data.book;
+    }
 
     function list(filters) {
       var params = {};
@@ -23,6 +29,13 @@
       });
     }
 
+    function getById(id) {
+      return $http.get(baseUrl + "/" + id).then(unwrap);
+    }
+
+    function create(bookData) {
+      return $http.post(baseUrl, bookData).then(unwrap);
+    }
 
     function getErrorMessage(error, fallback) {
       if (error && error.data && error.data.error) {
@@ -36,7 +49,9 @@
 
     return {
       list: list,
-      getErrorMessage: getErrorMessage
+      getById: getById,
+      create: create,
+      getErrorMessage: getErrorMessage,
     };
   }
 })();

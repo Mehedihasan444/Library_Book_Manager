@@ -3,7 +3,7 @@
 <td>
   <span class="badge text-bg-secondary" ng-bind="book.category"></span>
 </td>
-<td ng-bind="book.published_year || '—'"></td>
+<td ng-bind="book.year || '—'"></td>
 <td>
   <span class="badge text-bg-warning" ng-if="book.is_borrowed">
     Borrowed by <span ng-bind="book.borrower_name"></span>

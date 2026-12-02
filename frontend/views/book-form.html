@@ -1,0 +1,94 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h3 mb-0" ng-bind="vm.isEdit ? 'Edit Book' : 'Add New Book'"></h1>
+      <a href="#/books" class="btn btn-outline-secondary btn-sm">Back to List</a>
+    </div>
+
+    <error-message message="vm.errorMessage" on-dismiss="vm.clearError()"></error-message>
+
+    <loading-indicator show="vm.loading" message="Loading book details..."></loading-indicator>
+
+    <div class="card shadow-sm" ng-if="!vm.loading">
+      <div class="card-body">
+        <form name="bookForm" ng-submit="vm.save(bookForm)" novalidate>
+          <div class="mb-3">
+            <label for="bookTitle" class="form-label">Title <span class="text-danger">*</span></label>
+            <input
+              id="bookTitle"
+              name="title"
+              type="text"
+              class="form-control"
+              ng-class="{'is-invalid': (bookForm.$submitted || bookForm.title.$touched) && bookForm.title.$invalid}"
+              ng-model="vm.book.title"
+              ng-trim="true"
+              maxlength="200"
+              required
+            >
+            <div class="invalid-feedback" ng-if="bookForm.title.$error.required">
+              Title is required.
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="bookAuthor" class="form-label">Author <span class="text-danger">*</span></label>
+            <input
+              id="bookAuthor"
+              name="author"
+              type="text"
+              class="form-control"
+              ng-class="{'is-invalid': (bookForm.$submitted || bookForm.author.$touched) && bookForm.author.$invalid}"
+              ng-model="vm.book.author"
+              ng-trim="true"
+              maxlength="150"
+              required
+            >
+            <div class="invalid-feedback" ng-if="bookForm.author.$error.required">
+              Author is required.
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="bookCategory" class="form-label">Category</label>
+            <select
+              id="bookCategory"
+              name="category"
+              class="form-select"
+              ng-model="vm.book.category"
+              ng-options="cat for cat in vm.categories"
+            ></select>
+          </div>
+
+          <div class="mb-4">
+            <label for="bookYear" class="form-label">Published Year</label>
+            <input
+              id="bookYear"
+              name="published_year"
+              type="number"
+              class="form-control"
+              ng-class="{'is-invalid': (bookForm.$submitted || bookForm.published_year.$touched) && bookForm.published_year.$invalid}"
+              ng-model="vm.book.published_year"
+              min="{{ vm.minYear }}"
+              max="{{ vm.maxYear }}"
+              placeholder="e.g. 2008"
+            >
+            <div class="form-text">
+              Optional. Must be between <span ng-bind="vm.minYear"></span> and <span ng-bind="vm.maxYear"></span>.
+            </div>
+            <div class="invalid-feedback" ng-if="bookForm.published_year.$invalid">
+              Enter a valid year between {{ vm.minYear }} and {{ vm.maxYear }}.
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="#/books" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary" ng-disabled="vm.saving">
+              <span ng-if="vm.saving">Saving...</span>
+              <span ng-if="!vm.saving" ng-bind="vm.isEdit ? 'Save Changes' : 'Add Book'"></span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
