@@ -1,0 +1,36 @@
+<div class="custom-modal-backdrop" ng-cloak>
+  <div class="card shadow custom-modal-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h2 class="h5 mb-0">Borrow Book</h2>
+      <button type="button" class="btn-close" aria-label="Close" ng-click="$ctrl.onClose()"></button>
+    </div>
+    <form ng-submit="$ctrl.submit()" novalidate>
+      <div class="card-body">
+        <p class="mb-3">
+          Borrowing <strong ng-bind="$ctrl.book.title"></strong>
+        </p>
+        <div class="mb-2">
+          <label for="borrowerNameInput" class="form-label">Borrower Name</label>
+          <input
+            id="borrowerNameInput"
+            type="text"
+            class="form-control"
+            ng-model="$ctrl.borrowerName"
+            placeholder="Enter borrower's full name"
+            maxlength="100"
+            autofocus
+          >
+        </div>
+        <div class="text-danger small" ng-if="$ctrl.validationError" ng-bind="$ctrl.validationError"></div>
+      </div>
+      <div class="card-footer d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-outline-secondary" ng-click="$ctrl.onClose()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" ng-disabled="$ctrl.saving">
+          Confirm Borrow
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

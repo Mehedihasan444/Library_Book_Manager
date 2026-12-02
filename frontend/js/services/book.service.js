@@ -45,6 +45,12 @@
       return $http.delete(baseUrl + "/" + id);
     }
 
+    function borrow(id, borrowerName) {
+      return $http
+        .post(baseUrl + "/" + id + "/borrow", { borrower_name: borrowerName })
+        .then(unwrap);
+    }
+
     function getErrorMessage(error, fallback) {
       if (error && error.data && error.data.error) {
         return error.data.error;
@@ -61,6 +67,7 @@
       create: create,
       update: update,
       remove: remove,
+      borrow: borrow,
       getErrorMessage: getErrorMessage,
     };
   }

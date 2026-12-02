@@ -25,6 +25,9 @@
     vm.getSortIndicator = getSortIndicator;
     vm.resetFilters = resetFilters;
     vm.clearError = clearError;
+    vm.openBorrowModal = openBorrowModal;
+    vm.closeBorrowModal = closeBorrowModal;
+    vm.handleBorrowed = handleBorrowed;
     vm.openDeleteModal = openDeleteModal;
     vm.closeDeleteModal = closeDeleteModal;
     vm.handleDeleted = handleDeleted;
@@ -77,6 +80,27 @@
 
     function clearError() {
       vm.errorMessage = "";
+    }
+    function replaceBookInList(updatedBook) {
+      for (var i = 0; i < vm.books.length; i++) {
+        if (vm.books[i].id === updatedBook.id) {
+          vm.books[i] = updatedBook;
+          break;
+        }
+      }
+    }
+
+    function openBorrowModal(book) {
+      vm.borrowTarget = book;
+    }
+
+    function closeBorrowModal() {
+      vm.borrowTarget = null;
+    }
+
+    function handleBorrowed(updatedBook) {
+      replaceBookInList(updatedBook);
+      vm.borrowTarget = null;
     }
 
     function openDeleteModal(book) {
