@@ -8,6 +8,33 @@ MAX_AUTHOR_LENGTH = 160
 MAX_CATEGORY_LENGTH = 80
 MIN_PUBLISHED_YEAR = 0
 
+ALLOWED_SORT_FIELDS = {"id", "title", "author", "category", "published_year", "status"}
+ALLOWED_SORT_ORDERS = {"asc", "desc"}
+
+
+def validate_sort_params(sort_by=None, sort_order=None):
+    cleaned_field = "id"
+    if sort_by is not None:
+        if not isinstance(sort_by, str):
+            raise ApiError("Sort field must be a string", 400)
+        if sort_by.strip():
+            cleaned_field = sort_by.strip().lower()
+            if cleaned_field not in ALLOWED_SORT_FIELDS:
+                allowed = ", ".join(sorted(ALLOWED_SORT_FIELDS))
+                raise ApiError(f"Sort field must be one of: {allowed}", 400)
+
+    default_order = "desc" if cleaned_field == "id" else "asc"
+    cleaned_order = default_order
+    if sort_order is not None:
+        if not isinstance(sort_order, str):
+            raise ApiError("Sort order must be a string", 400)
+        if sort_order.strip():
+            cleaned_order = sort_order.strip().lower()
+            if cleaned_order not in ALLOWED_SORT_ORDERS:
+                raise ApiError("Sort order must be asc or desc", 400)
+
+    return cleaned_field, cleaned_order
+
 
 def _validate_required_text(data, field_name, label, max_length=None):
     value = data.get(field_name)
