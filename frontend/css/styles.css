@@ -1,0 +1,47 @@
+[ng-cloak] {
+  display: none !important;
+}
+
+.book-table th,
+.book-table td {
+  vertical-align: middle;
+}
+
+.sortable-header {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.sortable-header:hover {
+  color: #0d6efd;
+}
+
+.sort-indicator {
+  font-size: 0.75rem;
+  margin-left: 0.2rem;
+}
+
+.custom-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.custom-modal-card {
+  width: 100%;
+  max-width: 440px;
+}
+
+@media (max-width: 767.98px) {
+  .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+}
