@@ -26,9 +26,17 @@ From the repository root, install the backend dependencies:
 
 ```bash
 cd backend
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+If `python3 -m venv` reports that `ensurepip` is missing on Debian or
+Ubuntu, install the venv package for your Python version (for example,
+`python3.12-venv`), then rerun the commands:
+
+```bash
+sudo apt install python3.12-venv
 ```
 
 ## Seed sample books
@@ -64,7 +72,7 @@ terminal, serve the frontend:
 
 ```bash
 cd frontend
-python -m http.server 8000
+python3 -m http.server 8000
 ```
 
 Open [http://localhost:8000](http://localhost:8000). Keep both the frontend and
