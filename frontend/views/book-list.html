@@ -4,7 +4,7 @@
   <div>
     <h1 class="h3 mb-1">Library Books</h1>
     <p class="text-muted small mb-0">
-      Search, filter, borrow, return, and manage books.
+      Search, filter, sort, borrow, return, and manage books.
     </p>
   </div>
   <a href="#/books/new" class="btn btn-primary">+ Add Book</a>
@@ -24,39 +24,64 @@
 
 <div class="card shadow-sm" ng-if="!vm.loading">
   <div class="card-body p-4" ng-if="vm.books.length > 0">
-    <div class="table-responsive">
+    <div class="table-responsive book-table-wrap">
       <table class="table table-hover mb-0 book-table">
         <thead class="table-light">
           <tr>
-            <th class="sortable-header" ng-click="vm.sortBy('title')">
+            <th
+              class="sortable-header"
+              title="Sort by title"
+              ng-click="vm.sortBy('title')"
+              ng-attr-aria-sort="{{ vm.filters.sort === 'title' ? (vm.filters.order === 'asc' ? 'ascending' : 'descending') : 'none' }}"
+            >
               Title
               <span
                 class="sort-indicator"
                 ng-bind="vm.getSortIndicator('title')"
               ></span>
             </th>
-            <th class="sortable-header" ng-click="vm.sortBy('author')">
+            <th
+              class="sortable-header"
+              title="Sort by author"
+              ng-click="vm.sortBy('author')"
+              ng-attr-aria-sort="{{ vm.filters.sort === 'author' ? (vm.filters.order === 'asc' ? 'ascending' : 'descending') : 'none' }}"
+            >
               Author
               <span
                 class="sort-indicator"
                 ng-bind="vm.getSortIndicator('author')"
               ></span>
             </th>
-            <th class="sortable-header" ng-click="vm.sortBy('category')">
+            <th
+              class="sortable-header"
+              title="Sort by category"
+              ng-click="vm.sortBy('category')"
+              ng-attr-aria-sort="{{ vm.filters.sort === 'category' ? (vm.filters.order === 'asc' ? 'ascending' : 'descending') : 'none' }}"
+            >
               Category
               <span
                 class="sort-indicator"
                 ng-bind="vm.getSortIndicator('category')"
               ></span>
             </th>
-            <th class="sortable-header" ng-click="vm.sortBy('published_year')">
+            <th
+              class="sortable-header"
+              title="Sort by published year"
+              ng-click="vm.sortBy('published_year')"
+              ng-attr-aria-sort="{{ vm.filters.sort === 'published_year' ? (vm.filters.order === 'asc' ? 'ascending' : 'descending') : 'none' }}"
+            >
               Year
               <span
                 class="sort-indicator"
                 ng-bind="vm.getSortIndicator('published_year')"
               ></span>
             </th>
-            <th class="sortable-header" ng-click="vm.sortBy('status')">
+            <th
+              class="sortable-header"
+              title="Sort by availability"
+              ng-click="vm.sortBy('status')"
+              ng-attr-aria-sort="{{ vm.filters.sort === 'status' ? (vm.filters.order === 'asc' ? 'ascending' : 'descending') : 'none' }}"
+            >
               Status
               <span
                 class="sort-indicator"

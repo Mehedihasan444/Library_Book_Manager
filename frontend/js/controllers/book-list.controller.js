@@ -11,16 +11,18 @@
 
   function BookListController(APP_CONFIG, BookService) {
     var vm = this;
+    var latestLoadId = 0;
 
     vm.books = [];
     vm.categories = APP_CONFIG.categories;
-    vm.filters = { search: "", category: "", sort: "", order: "asc" };
+    vm.statuses = APP_CONFIG.statuses;
+    vm.filters = { search: "", category: "", status: "", sort: "", order: "asc" };
     vm.loading = false;
     vm.busyBookId = null;
     vm.errorMessage = "";
     vm.deleteTarget = null;
     vm.loadBooks = loadBooks;
-    vm.applyFilters = loadBooks;
+    vm.applyFilters = applyFilters;
     vm.sortBy = sortBy;
     vm.getSortIndicator = getSortIndicator;
     vm.resetFilters = resetFilters;
@@ -36,29 +38,43 @@
     loadBooks();
 
     function loadBooks() {
+      var loadId = ++latestLoadId;
       vm.loading = true;
       vm.errorMessage = "";
 
       BookService.list(vm.filters)
         .then(function (books) {
+          if (loadId !== latestLoadId) {
+            return;
+          }
           vm.books = books;
         })
         .catch(function (error) {
+          if (loadId !== latestLoadId) {
+            return;
+          }
           vm.errorMessage = BookService.getErrorMessage(
             error,
             "Failed to load books.",
           );
         })
         .finally(function () {
-          vm.loading = false;
+          if (loadId === latestLoadId) {
+            vm.loading = false;
+          }
         });
     }
 
     function resetFilters() {
       vm.filters.search = "";
       vm.filters.category = "";
+      vm.filters.status = "";
       vm.filters.sort = "";
       vm.filters.order = "asc";
+      loadBooks();
+    }
+
+    function applyFilters() {
       loadBooks();
     }
 
@@ -74,21 +90,13 @@
 
     function getSortIndicator(field) {
       if (vm.filters.sort !== field) {
-        return "";
+        return "↕";
       }
       return vm.filters.order === "asc" ? "▲" : "▼";
     }
 
     function clearError() {
       vm.errorMessage = "";
-    }
-    function replaceBookInList(updatedBook) {
-      for (var i = 0; i < vm.books.length; i++) {
-        if (vm.books[i].id === updatedBook.id) {
-          vm.books[i] = updatedBook;
-          break;
-        }
-      }
     }
 
     function openBorrowModal(book) {
@@ -99,17 +107,18 @@
       vm.borrowTarget = null;
     }
 
-    function handleBorrowed(updatedBook) {
-      replaceBookInList(updatedBook);
+    function handleBorrowed() {
       vm.borrowTarget = null;
+      loadBooks();
     }
+
     function returnBook(book) {
       vm.busyBookId = book.id;
       vm.errorMessage = "";
 
       BookService.returnBook(book.id)
-        .then(function (updatedBook) {
-          replaceBookInList(updatedBook);
+        .then(function () {
+          loadBooks();
         })
         .catch(function (error) {
           vm.errorMessage = BookService.getErrorMessage(
@@ -130,11 +139,9 @@
       vm.deleteTarget = null;
     }
 
-    function handleDeleted(deletedBook) {
-      vm.books = vm.books.filter(function (item) {
-        return item.id !== deletedBook.id;
-      });
+    function handleDeleted() {
       vm.deleteTarget = null;
+      loadBooks();
     }
   }
 })();

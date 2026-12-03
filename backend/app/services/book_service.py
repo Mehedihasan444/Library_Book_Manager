@@ -16,34 +16,42 @@ SORT_DIRECTIONS = {"asc": "ASC", "desc": "DESC"}
 
 
 def list_books(
-    search=None, category=None, sort_by=None, sort_order=None, availability=None
+    search=None,
+    category=None,
+    sort_by=None,
+    sort_order=None,
+    availability=None,
 ):
     sort_by, sort_order = validate_sort_params(sort_by, sort_order)
-    query = "SELECT * FROM books WHERE 1=1"
+    where_clause = " FROM books WHERE 1=1"
     params = []
 
     if search and search.strip():
         pattern = f"%{search.strip().lower()}%"
-        query += " AND (LOWER(title) LIKE ? OR LOWER(author) LIKE ?)"
+        where_clause += " AND (LOWER(title) LIKE ? OR LOWER(author) LIKE ?)"
         params.extend([pattern, pattern])
 
     if category and category.strip():
-        query += " AND category = ?"
+        where_clause += " AND category = ?"
         params.append(category.strip())
 
     if availability == "available":
-        query += " AND is_borrowed = 0"
+        where_clause += " AND is_borrowed = 0"
     elif availability == "borrowed":
-        query += " AND is_borrowed = 1"
+        where_clause += " AND is_borrowed = 1"
 
     sort_expr = SORT_EXPRESSIONS[sort_by]
     order_sql = SORT_DIRECTIONS[sort_order]
-    query += f" ORDER BY {sort_expr} {order_sql}, id DESC"
+    query = (
+        "SELECT *"
+        + where_clause
+        + f" ORDER BY {sort_expr} {order_sql}, id DESC"
+    )
 
     conn = get_connection()
     try:
         rows = conn.execute(query, params).fetchall()
-        return [row_to_book(row) for row in rows]
+        return {"books": [row_to_book(row) for row in rows]}
     finally:
         conn.close()
 

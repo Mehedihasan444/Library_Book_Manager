@@ -92,6 +92,36 @@ def test_create_book_persists_and_can_be_retrieved(client):
     assert get_response.get_json()["book"] == book
 
 
+def test_create_book_defaults_category_to_other(client):
+    response = client.post(
+        "/api/books",
+        json={
+            "title": "Uncategorized",
+            "author": "Test Author",
+            "published_year": 2000,
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.get_json()["book"]["category"] == "Other"
+
+
+@pytest.mark.parametrize("category", [123, []])
+def test_create_book_rejects_non_string_category(client, category):
+    response = client.post(
+        "/api/books",
+        json={
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "category": category,
+            "published_year": 1965,
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.get_json() == {"error": "Category must be a string"}
+
+
 def test_create_book_rejects_invalid_payload(client):
     response = client.post(
         "/api/books",
@@ -427,6 +457,34 @@ def test_return_book_returns_not_found_for_missing_book(client):
     response = client.post("/api/books/999/return")
 
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize("raw_id", ["9" * 40, "9" * 5000, str(2**63)])
+def test_oversized_book_id_returns_400_instead_of_500(client, raw_id):
+    valid_payload = {
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "published_year": 1965,
+        "category": "Science Fiction",
+    }
+
+    responses = [
+        client.get(f"/api/books/{raw_id}"),
+        client.put(f"/api/books/{raw_id}", json=valid_payload),
+        client.delete(f"/api/books/{raw_id}"),
+        client.post(
+            f"/api/books/{raw_id}/borrow",
+            json={"borrower_name": "Reader"},
+        ),
+        client.post(f"/api/books/{raw_id}/return"),
+    ]
+
+    for response in responses:
+        assert response.status_code == 400
+        assert response.is_json
+        assert response.get_json() == {
+            "error": "Book id must be a positive integer"
+        }
 
 
 def test_validate_sort_params_uses_safe_defaults():

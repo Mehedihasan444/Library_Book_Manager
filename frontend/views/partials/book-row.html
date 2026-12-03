@@ -1,16 +1,16 @@
-<td class="fw-medium" ng-bind="book.title"></td>
-<td ng-bind="book.author"></td>
-<td>
+<td class="fw-medium" data-label="Title" ng-bind="book.title"></td>
+<td data-label="Author" ng-bind="book.author"></td>
+<td data-label="Category">
   <span class="badge text-bg-secondary" ng-bind="book.category"></span>
 </td>
-<td ng-bind="book.published_year || '—'"></td>
-<td>
+<td data-label="Year" ng-bind="book.published_year || '—'"></td>
+<td data-label="Status">
   <span class="badge text-bg-warning" ng-if="book.is_borrowed">
     Borrowed by <span ng-bind="book.borrower_name"></span>
   </span>
   <span class="badge text-bg-success" ng-if="!book.is_borrowed">Available</span>
 </td>
-<td class="text-end">
+<td class="text-end book-actions-cell">
   <div class="action-buttons d-inline-flex gap-1">
     <button
       type="button"

@@ -32,14 +32,14 @@ def get_books():
         request.args.get("sort"),
         request.args.get("order"),
     )
-    books = book_service.list_books(
+    result = book_service.list_books(
         search=search,
         category=category,
         availability=availability,
         sort_by=sort_by,
         sort_order=sort_order,
     )
-    return jsonify({"books": books}), 200
+    return jsonify(result), 200
 
 
 @books_bp.post("")

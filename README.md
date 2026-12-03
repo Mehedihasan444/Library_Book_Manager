@@ -8,6 +8,7 @@ and tracking borrowers.
 
 - List books and search by title or author
 - Filter by category and sort by title, author, category, year, or status
+  by clicking the column headers (sort chips are shown on phones)
 - Add, edit, and delete books
 - Borrow and return books while tracking the borrower's name
 - Validate required title and author fields and publication years from 1900
@@ -95,7 +96,7 @@ All endpoints are prefixed with `/api`.
 
 | Method | Path | Purpose | Success |
 | --- | --- | --- | --- |
-| `GET` | `/books` | List books; optional `search`, `category`, `availability`, `sort`, and `order` query parameters | `200` |
+| `GET` | `/books` | List books; optional `search`, `category`, `availability`, `sort`, and `order` | `200` |
 | `POST` | `/books` | Create a book | `201` |
 | `GET` | `/books/<id>` | Get a book | `200` |
 | `PUT` | `/books/<id>` | Update a book | `200` |

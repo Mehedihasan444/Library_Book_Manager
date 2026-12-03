@@ -20,6 +20,10 @@
       if (filters && filters.category) {
         params.category = filters.category;
       }
+      if (filters && filters.status) {
+        params.availability =
+          filters.status === "Available" ? "available" : "borrowed";
+      }
       if (filters && filters.sort) {
         params.sort = filters.sort;
         params.order = filters.order || "asc";

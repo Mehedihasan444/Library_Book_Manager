@@ -1,7 +1,7 @@
 <form class="card shadow-sm mb-3" ng-submit="vm.applyFilters()">
   <div class="card-body">
     <div class="row g-2 align-items-end">
-      <div class="col-12 col-md-5">
+      <div class="col-12 col-md-3">
         <label for="searchInput" class="form-label small text-muted mb-1">Search by title or author</label>
         <input
           id="searchInput"
@@ -11,7 +11,7 @@
           ng-model="vm.filters.search"
         >
       </div>
-      <div class="col-12 col-md-4">
+      <div class="col-12 col-md-3">
         <label for="categorySelect" class="form-label small text-muted mb-1">Category</label>
         <select
           id="categorySelect"
@@ -21,6 +21,18 @@
         >
           <option value="">All Categories</option>
           <option ng-repeat="cat in vm.categories" value="{{ cat }}" ng-bind="cat"></option>
+        </select>
+      </div>
+      <div class="col-12 col-md-3">
+        <label for="statusSelect" class="form-label small text-muted mb-1">Status</label>
+        <select
+          id="statusSelect"
+          class="form-select"
+          ng-model="vm.filters.status"
+          ng-change="vm.applyFilters()"
+        >
+          <option value="">All Statuses</option>
+          <option ng-repeat="status in vm.statuses" value="{{ status }}" ng-bind="status"></option>
         </select>
       </div>
       <div class="col-12 col-md-3 d-flex gap-2">
